@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Info360 – Singer &amp; Beko Model &amp; Warranty Finder</title>
-<meta name="claude:search" content="Info360 is a searchable model and warranty checker for Singer and Beko home appliances. Type a model code, SKU or name, enter the purchase year, and see which warranties are active or expired. Includes category guide, warranty policy table and model counts.">
+<meta name="claude:search" content="Info360 is a searchable model and warranty checker for Singer and Beko home appliances. Type a model code, SKU or name, pick the exact purchase date, and see which warranties are active or expired and how many days are left. Includes category guide, warranty policy table and model counts.">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 --bg:#f5f7fb;--card:#fff;--ink:#14213d;--mut:#5b6784;--line:#dfe5f0;--acc:#e4002b;--acc2:#0b5fff;--chip:#eaf0fb;--beko:#0a7d4f;--okb:#dcf5e7;--okt:#0a6b3d;--nob:#fde2e6;--not:#b0122e;--nb:#eef0f5}
@@ -17,7 +17,7 @@ main{max-width:1000px;margin:0 auto;padding:16px}
 .tabs{display:flex;gap:6px;margin-bottom:12px}
 .tab{flex:1;padding:9px 4px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:inherit;font-weight:600;font-size:13.5px;cursor:pointer}
 .tab.on{background:var(--acc2);color:#fff;border-color:var(--acc2)}
-.top{display:grid;grid-template-columns:1fr 150px;gap:8px}
+.top{display:grid;grid-template-columns:1fr 180px;gap:8px}
 @media(max-width:520px){.top{grid-template-columns:1fr}}
 input{width:100%;padding:13px 14px;font:inherit;font-size:16px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
 input:focus{outline:none;border-color:var(--acc2)}
@@ -46,7 +46,7 @@ mark{background:#ffe066;color:#222;border-radius:3px;padding:0 1px}
 <main>
 <div class="tabs"><button class="tab on" data-t="f">🔎 Finder</button><button class="tab" data-t="w">🛡️ Warranty Policy</button><button class="tab" data-t="g">📘 Guide</button><button class="tab" data-t="s">📊 Summary</button></div>
 <section id="f">
-<div class="top"><input id="q" type="search" placeholder="Model, SKU or name (e.g. SAS18, FTDS)…" autocomplete="off"><input id="y" type="number" inputmode="numeric" placeholder="Purchase year" min="2000" max="2100"></div>
+<div class="top"><input id="q" type="search" placeholder="Model, SKU or name (e.g. SAS18, FTDS)…" autocomplete="off"><input id="y" type="date" title="Purchase date" aria-label="Purchase date"></div>
 <div class="row" id="cats"></div><div class="row" id="brands"></div>
 <div class="stat" id="stat"></div><div class="list" id="list"></div><button class="more" id="more" hidden>Show more</button>
 </section>
@@ -71,18 +71,21 @@ function chips(){
 }
 function hl(t,terms){let o=esc(t);terms.forEach(x=>{if(!x)return;try{o=o.replace(new RegExp("("+x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")(?![^<]*>)","gi"),"<mark>$1</mark>")}catch(e){}});return o}
 function warr(r){
- const y=parseInt($("#y").value,10),pl=PM[r.c];
+ const v=$("#y").value,d=v?new Date(v+"T00:00:00"):null;
  if(r.cov==="No")return '<span class="p nt">No warranty (3-day return only)</span>';
- if(!(y>=1990&&y<=2100)){const s=r.my>r.sv?`${r.my} yrs ${esc(r.mn)}, ${r.sv} yrs parts &amp; service`:`${r.sv} year(s) parts &amp; service`;return `<span class="p nt">${s}</span>`+(r.cov==="Conditional"?'<span class="p nt">Conditional – selected items</span>':"")}
- const pill=(l,yrs)=>{const t=y+yrs,ok=NOW<=t;return `<span class="p ${ok?"ok":"no"}">${l}: ${ok?"ACTIVE till":"EXPIRED"} ${t}</span>`};
- let h=r.my>r.sv?pill("Service &amp; Parts",r.sv)+pill(esc(r.mn),r.my):pill("Warranty",r.sv);
- return h+(r.cov==="Conditional"?'<span class="p nt">Conditional – selected items</span>':"");
+ const cond=r.cov==="Conditional"?'<span class="p nt">Conditional – selected items</span>':"";
+ if(!d||isNaN(d)){const s=r.my>r.sv?`${r.my} yrs ${esc(r.mn)}, ${r.sv} yrs parts &amp; service`:`${r.sv} year(s) parts &amp; service`;return `<span class="p nt">${s}</span>`+cond}
+ const today=new Date();today.setHours(0,0,0,0);
+ const add=(x,m)=>{const t=new Date(x.getFullYear(),x.getMonth()+m,1),l=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();t.setDate(Math.min(x.getDate(),l));return t};
+ const fmt=x=>x.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}).replace(/ /g,"-");
+ const pill=(l,yrs)=>{const t=add(d,yrs*12),ok=today<=t,n=Math.round((t-today)/864e5);return `<span class="p ${ok?"ok":"no"}">${l}: ${ok?"ACTIVE till":"EXPIRED"} ${fmt(t)} (${ok?n+" days left":(-n)+" days ago"})</span>`};
+ return (r.my>r.sv?pill("Service &amp; Parts",r.sv)+pill(esc(r.mn),r.my):pill("Warranty",r.sv))+cond;
 }
 function run(){
  const raw=$("#q").value.trim().toLowerCase(),terms=raw.split(/\s+/).filter(Boolean);
  list=R.filter(r=>(!cat||r.c===cat)&&(!br||r.b===br)&&terms.every(t=>r.k.includes(t)||r.k.includes(norm(t))));
  if(terms.length)list.sort((a,b)=>{const s=r=>(norm(r.m).startsWith(norm(raw))?0:norm(r.m).includes(norm(raw))?1:2);return s(a)-s(b)});
- $("#stat").textContent=list.length.toLocaleString()+" result"+(list.length===1?"":"s")+(parseInt($("#y").value,10)?" · warranty for purchase year "+$("#y").value:" · enter purchase year to check warranty");
+ $("#stat").textContent=list.length.toLocaleString()+" result"+(list.length===1?"":"s")+($("#y").value?" · warranty checked from purchase date "+$("#y").value:" · pick purchase date to check warranty");
  $("#list").innerHTML=list.slice(0,lim).map(r=>`<div class="item"><div><div class="model">${hl(r.m,terms)}</div><div class="meta"><span class="tag ${r.b}">${r.b}</span><span class="tag">${esc(r.c)}</span>SKU ${hl(r.sku,terms)}</div><div class="meta">${hl(r.mc,terms)}</div>${r.n?`<div class="name">${hl(r.n,terms)}</div>`:""}<div class="w">${warr(r)}</div></div><button class="cp" data-v="${esc(r.m)}">Copy</button></div>`).join("")||'<div class="empty">No matching model found. Try fewer characters.</div>';
  $("#more").hidden=list.length<=lim;
 }
