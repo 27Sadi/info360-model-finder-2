@@ -62,6 +62,17 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const norm=s=>s.toLowerCase().replace(/[\s\-_]/g,"");
 const R=D.map(r=>({sku:r[0],m:r[1],mc:r[2],c:r[3],b:r[4],n:r[5],cov:r[6],sv:r[7],mn:r[8],my:r[9],k:norm(r.slice(0,6).join(" "))+" "+r.slice(0,6).join(" ").toLowerCase()}));
 const PM=Object.fromEntries(P.map(r=>[r[0],r]));
+/* Verified per-model overrides (checked against Singer Bangladesh retailer listings: StarTech, Ryans, Onix, Rokomari) */
+const OV=[
+{b:"Singer",c:"Television (TV)",re:/^SLE(32|43)/i,sv:3,mn:"Panel",my:3},
+{b:"Singer",c:"Refrigerator",re:/^(BCD|FTDS|FBDS)/i,sv:2,mn:"Compressor",my:10},
+{b:"Beko",c:"Refrigerator",re:/^(B\d|BOREF|RDNE)/i,sv:2,mn:"Compressor",my:12},
+{b:"Singer",c:"Air Conditioner (AC)",re:/CEXR|CBRX/i,sv:3,mn:"Compressor",my:10},
+{b:"Singer",c:"Air Conditioner (AC)",re:/^SAS\d+CBR(?!X)/i,sv:3,mn:"Compressor",my:5},
+{b:"Beko",c:"Air Conditioner (AC)",re:/BNVOH/i,sv:3,mn:"Compressor",my:5},
+{b:"Singer",c:"Washing Machine",re:/^S(100|300)AT/i,sv:2,mn:"Motor",my:5},
+{b:"Singer",c:"Fan",re:/^(TUF56|SUPREME-DELUXE)/i,sv:7,mn:"Manufacturing",my:7}];
+R.forEach(r=>{const o=OV.find(o=>o.b===r.b&&o.c===r.c&&o.re.test(r.m)&&r.cov==="Yes");if(o){r.sv=o.sv;r.mn=o.mn;r.my=o.my;r.ov=1}});
 $("#tot").textContent=R.length.toLocaleString();
 let cat="",br="",lim=60,list=[];
 const cats=[...new Set(R.map(r=>r.c))].map(c=>[c,R.filter(r=>r.c===c).length]).sort((a,b)=>b[1]-a[1]);
@@ -74,12 +85,12 @@ function warr(r){
  const v=$("#y").value,d=v?new Date(v+"T00:00:00"):null;
  if(r.cov==="No")return '<span class="p nt">No warranty (3-day return only)</span>';
  const cond=r.cov==="Conditional"?'<span class="p nt">Conditional – selected items</span>':"";
- if(!d||isNaN(d)){const s=r.my>r.sv?`${r.my} yrs ${esc(r.mn)}, ${r.sv} yrs parts &amp; service`:`${r.sv} year(s) parts &amp; service`;return `<span class="p nt">${s}</span>`+cond}
+ if(!d||isNaN(d)){const s=r.ov&&r.my===r.sv?`${r.my} yrs ${esc(r.mn)} &amp; Parts ✓ verified`:r.my>r.sv?`${r.my} yrs ${esc(r.mn)}, ${r.sv} yrs parts &amp; service${r.ov?" ✓ verified":""}`:`${r.sv} year(s) parts &amp; service`;return `<span class="p nt">${s}</span>`+cond}
  const today=new Date();today.setHours(0,0,0,0);
  const add=(x,m)=>{const t=new Date(x.getFullYear(),x.getMonth()+m,1),l=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();t.setDate(Math.min(x.getDate(),l));return t};
  const fmt=x=>x.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}).replace(/ /g,"-");
  const pill=(l,yrs)=>{const t=add(d,yrs*12),ok=today<=t,n=Math.round((t-today)/864e5);return `<span class="p ${ok?"ok":"no"}">${l}: ${ok?"ACTIVE till":"EXPIRED"} ${fmt(t)} (${ok?n+" days left":(-n)+" days ago"})</span>`};
- return (r.my>r.sv?pill("Service &amp; Parts",r.sv)+pill(esc(r.mn),r.my):pill("Warranty",r.sv))+cond;
+ return (r.my>r.sv?pill("Service &amp; Parts"+(r.ov?" ✓":""),r.sv)+pill(esc(r.mn)+(r.ov?" ✓":""),r.my):pill(r.ov?esc(r.mn)+" &amp; Parts ✓":"Warranty",r.sv))+cond;
 }
 function run(){
  const raw=$("#q").value.trim().toLowerCase(),terms=raw.split(/\s+/).filter(Boolean);
