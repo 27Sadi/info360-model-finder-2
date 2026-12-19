@@ -17,7 +17,7 @@ main{max-width:1000px;margin:0 auto;padding:16px}
 .tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;padding-bottom:6px}
 .tab{flex:0 0 auto;padding:9px 12px;white-space:nowrap;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:inherit;font-weight:600;font-size:13.5px;cursor:pointer}
 .tab.on{background:var(--acc2);color:#fff;border-color:var(--acc2)}
-.top{display:grid;grid-template-columns:1fr 180px;gap:8px}
+.top{display:grid;grid-template-columns:1fr 230px;gap:8px}
 @media(max-width:520px){.top{grid-template-columns:1fr}}
 input{width:100%;padding:13px 14px;font:inherit;font-size:16px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
 input:focus{outline:none;border-color:var(--acc2)}
@@ -109,6 +109,14 @@ body.onhome footer{display:none}.pg{position:relative;z-index:1}
 @keyframes flipB{0%{transform:perspective(2400px) rotateY(0)}100%{transform:perspective(2400px) rotateY(179deg)}}
 @keyframes shade{0%{opacity:1}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.leaf{display:none}.opt,.go b{transition:none}}
+.hb{position:absolute;left:14px;top:14px;display:flex;gap:8px}.hb .hm{position:static}.ph{padding-top:58px}
+#backbar{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;z-index:40;pointer-events:none}
+.backfab{pointer-events:auto;display:inline-flex;align-items:center;gap:8px;padding:12px 28px;border-radius:99px;border:0;background:linear-gradient(135deg,#0b5fff,#17315e);color:#fff;font:inherit;font-weight:700;font-size:15px;box-shadow:0 8px 22px rgba(11,95,255,.42);cursor:pointer}.backfab:active{transform:scale(.97)}
+body.onhome #backbar{display:none}body:not(.onhome){padding-bottom:84px}
+.dt{position:relative;display:flex;align-items:center;gap:5px;height:50px;padding:0 6px 0 14px;border:2px solid var(--line);border-radius:12px;background:var(--card)}.dt:focus-within{border-color:var(--acc2)}
+.dt input:not([type=date]):not([type=hidden]){width:38px;padding:0;border:0;border-radius:0;background:transparent;text-align:center;font:inherit;font-size:17px;font-weight:600;color:var(--ink)}.dt input.yy:not([type=date]):not([type=hidden]){width:76px}.dt input:focus{outline:none}.dt span{color:var(--mut)}
+.dt button{margin-left:auto;border:0;background:var(--chip);border-radius:9px;padding:6px 8px;cursor:pointer;font-size:16px}
+.dt #dpick{position:absolute;right:6px;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
 </style></head><body>
 <div id="pgHome" class="pg home"><div class="hw">
 <div class="brand"><span class="mark">S</span><div><b>SINGER</b><small>CALL CENTER</small></div></div>
@@ -118,24 +126,25 @@ body.onhome footer{display:none}.pg{position:relative;z-index:1}
 <button class="opt dq" data-go="dqm"><span class="oi">💬</span><div><h2>DQM</h2><p>Chat script finder in Bangla and English, wrap-up tags, trackers, forms and guideline links.</p><div class="tg"><i>Scripts</i><i>Wrap-up</i><i>Trackers</i><i>Links</i></div></div><span class="go">Open DQM <b>→</b></span></button>
 </div>
 <div class="hst" id="hst"></div>
-<div class="cr"><div><span>Created by <b>Sadi20258</b> · <a href="mailto:iamsadi222@gmail.com">iamsadi222@gmail.com</a></span><span class="hl">Help for improvement</span><div class="chips2"><span><i>P</i>Pranto Vai</span><span><i>A</i>Arju Vai</span><span><i>M</i>Mahfuz Vai</span><span><i>T</i>Tanvir Vai</span><span><i>A</i>Ayati Apu</span></div></div></div>
+<div class="cr"><div><span>Created by <b>Sadi20258</b> · <a href="mailto:iamsadi222@gmail.com">iamsadi222@gmail.com</a></span><span class="hl">Ideas for improvement</span><div class="chips2"><span><i>P</i>Pranto Vai</span><span><i>A</i>Arju Vai</span><span><i>M</i>Mahfuz Vai</span><span><i>T</i>Tanvir Vai</span><span><i>A</i>Ayati Apu</span></div></div></div>
 </div></div>
-<div id="pgIn" class="pg" hidden><header class="ph"><button class="hm" data-go="home">⌂ Home</button><h1>Singer <span>Knowledge</span> Info</h1><p>Inbound · <span id="tot"></span> models</p></header>
+<div id="pgIn" class="pg" hidden><header class="ph"><div class="hb"><button class="hm" data-go="home">⌂ Home</button></div><h1>Singer <span>Knowledge</span> Info</h1><p>Inbound · <span id="tot"></span> models</p></header>
 <main>
 <div class="tabs" id="tabs"></div>
 <section id="idx"><div class="hero2"><span class="eyebrow">Singer Bangladesh · Call Center</span><h2>Knowledge Hub</h2><p>Models, warranty, scripts, service charges and contacts – one reference for every agent.</p><div class="sbox"><span class="si">🔍</span><input id="gq" type="search" placeholder="Search everything – model, ফ্রিজ, compressor, Savar, warranty…" autocomplete="off"></div></div><div class="kpi" id="kst"></div><div id="gres"></div><div id="cards"></div></section>
 <section id="f" hidden>
-<div class="top"><input id="q" type="search" placeholder="Model, SKU or name (e.g. SAS18, FTDS)…" autocomplete="off"><input id="y" type="date" title="Purchase date" aria-label="Purchase date"></div>
+<div class="top"><input id="q" type="search" placeholder="Model, SKU or name (e.g. SAS18, FTDS)…" autocomplete="off"><div class="dt" id="dt" title="Purchase date"><input id="dd" inputmode="numeric" maxlength="2" placeholder="DD" aria-label="Purchase day" autocomplete="off"><span>/</span><input id="dm" inputmode="numeric" maxlength="2" placeholder="MM" aria-label="Purchase month" autocomplete="off"><span>/</span><input id="dy" class="yy" inputmode="numeric" maxlength="4" placeholder="YYYY" aria-label="Purchase year" autocomplete="off"><button type="button" id="dcal" aria-label="Pick from calendar">📅</button><input type="date" id="dpick" tabindex="-1" aria-hidden="true"><input type="hidden" id="y"></div></div>
 <div class="row" id="cats"></div><div class="row" id="brands"></div>
 <div class="stat" id="stat"></div><div class="list" id="list"></div><button class="more" id="more" hidden>Show more</button>
 </section>
 <section id="g" hidden><div class="wrap"><table><thead><tr><th>Model code</th><th>Category</th><th>Series</th><th>Example</th><th>How to identify</th><th>Warranty</th></tr></thead><tbody id="gb"></tbody></table></div></section>
 </main></div>
-<div id="pgDqm" class="pg" hidden><header class="ph"><button class="hm" data-go="home">⌂ Home</button><h1>Singer <span>Knowledge</span> Info</h1><p>DQM · scripts, trackers and links</p></header>
+<div id="pgDqm" class="pg" hidden><header class="ph"><div class="hb"><button class="hm" data-go="home">⌂ Home</button></div><h1>Singer <span>Knowledge</span> Info</h1><p>DQM · scripts, trackers and links</p></header>
 <main id="mainD"><div class="tabs" id="tabsd"></div></main></div>
 
+<div id="backbar"><button class="backfab" data-back="1">← Back</button></div>
 <div id="lb" hidden><img alt=""></div>
-<footer>Created by <b>Sadi20258</b> · <a href="mailto:iamsadi222@gmail.com">iamsadi222@gmail.com</a><br>Help for improvement: Pranto Vai, Arju Vai, Mahfuz Vai, Tanvir Vai, Ayati Apu</footer>
+<footer>Created by <b>Sadi20258</b> · <a href="mailto:iamsadi222@gmail.com">iamsadi222@gmail.com</a><br>Ideas for improvement: Pranto Vai, Arju Vai, Mahfuz Vai, Tanvir Vai, Ayati Apu</footer>
 <script type="text/plain" id="rostersrc"><!DOCTYPE html>
 <html lang="en">
 <head>
@@ -349,7 +358,7 @@ function run(){
  const raw=$("#q").value.trim().toLowerCase(),terms=raw.split(/\s+/).filter(Boolean);
  list=R.filter(r=>(!cat||r.c===cat)&&(!br||r.b===br)&&terms.every(t=>r.k.includes(t)||r.k.includes(norm(t))));
  if(terms.length)list.sort((a,b)=>{const s=r=>(norm(r.m).startsWith(norm(raw))?0:norm(r.m).includes(norm(raw))?1:2);return s(a)-s(b)});
- $("#stat").textContent=list.length.toLocaleString()+" result"+(list.length===1?"":"s")+($("#y").value?" · warranty checked from purchase date "+$("#y").value:" · pick purchase date to check warranty");
+ $("#stat").textContent=list.length.toLocaleString()+" result"+(list.length===1?"":"s")+($("#y").value?" · warranty checked from purchase date "+$("#y").value:" · enter purchase date (DD / MM / YYYY) to check warranty");
  $("#list").innerHTML=list.slice(0,lim).map(r=>`<div class="item"><div><div class="model">${hl(r.m,terms)}</div><div class="meta"><span class="tag ${r.b}">${r.b}</span><span class="tag">${esc(r.c)}</span>SKU ${hl(r.sku,terms)}</div><div class="meta">${hl(r.mc,terms)}</div>${r.n?`<div class="name">${hl(r.n,terms)}</div>`:""}<div class="w">${warr(r)}</div></div><button class="cp" data-v="${esc(r.m)}">Copy</button></div>`).join("")||'<div class="empty">No matching model found. Try fewer characters.</div>';
  $("#more").hidden=list.length<=lim;
 }
@@ -360,6 +369,27 @@ $("#more").onclick=()=>{lim+=100;run()};
 $("#list").onclick=e=>{const b=e.target.closest(".cp");if(!b)return;const d=()=>{b.textContent="Copied ✓";setTimeout(()=>b.textContent="Copy",1200)};try{navigator.clipboard.writeText(b.dataset.v).then(d,d)}catch(x){d()}};
 const tb=(a)=>a.map(r=>"<tr>"+r.map(c=>`<td>${esc(c)}</td>`).join("")+"</tr>").join("");
 $("#gb").innerHTML=tb(G);
+
+/* ---- purchase date: DD / MM / YYYY with auto-advance ---- */
+(function(){const F=[$("#dd"),$("#dm"),$("#dy")],hid=$("#y"),pk=$("#dpick"),P2=n=>String(n).padStart(2,"0");
+ function upd(){const d=+F[0].value,m=+F[1].value,y=+F[2].value;let v="";
+  if(F[0].value&&F[1].value&&F[2].value.length===4&&d>=1&&m>=1&&m<=12&&y>=1990&&y<=2100){const t=new Date(y,m-1,d);if(t.getFullYear()===y&&t.getMonth()===m-1&&t.getDate()===d)v=y+"-"+P2(m)+"-"+P2(d)}
+  hid.value=v;lim=60;run()}
+ function fill(d,m,y){F[0].value=d;F[1].value=m;F[2].value=y;upd()}
+ F.forEach((el,i)=>{const max=[2,2,4][i];
+  el.addEventListener("focus",()=>{el.select();el._f=1});el.addEventListener("mouseup",e=>{if(el._f){e.preventDefault();el._f=0}});
+  el.addEventListener("input",()=>{let v=el.value.replace(/\D/g,"").slice(0,max);
+   if(i===0&&v.length===1&&+v>3)v="0"+v;if(i===1&&v.length===1&&+v>1)v="0"+v;
+   el.value=v;if(v.length===max&&i<2)F[i+1].focus();upd()});
+  el.addEventListener("keydown",e=>{
+   if(e.key==="Backspace"&&!el.value&&i>0){e.preventDefault();F[i-1].focus();F[i-1].value=F[i-1].value.slice(0,-1);upd()}
+   else if(/^[\/\-.\s]$/.test(e.key)){e.preventDefault();if(el.value&&i<2){if(el.value.length===1)el.value="0"+el.value;F[i+1].focus();upd()}}
+   else if(e.key==="Enter")el.blur()});
+  el.addEventListener("paste",e=>{const t=(e.clipboardData||window.clipboardData).getData("text"),m=t.match(/(\d{1,4})\D+(\d{1,2})\D+(\d{1,4})/);
+   if(m){e.preventDefault();if(m[1].length===4)fill(P2(m[3]),P2(m[2]),m[1]);else fill(P2(m[1]),P2(m[2]),m[3].length===2?"20"+m[3]:m[3])}})});
+ $("#dcal").onclick=()=>{try{pk.showPicker()}catch(e){pk.focus();pk.click()}};
+ pk.addEventListener("change",()=>{const m=pk.value.match(/^(\d{4})-(\d{2})-(\d{2})$/);if(m)fill(m[3],m[2],m[1])});
+})();
 chips();run();
 /* ===== Knowledge Bank + Index ===== */
 const SM={dqm:{id:"dqm",ico:"💬",name:"DQM"},roster:{id:"roster",ico:"🗓️",name:"Agent Roaster"}};K.forEach(s=>SM[s.id]={id:s.id,ico:s.ico,name:s.name});
@@ -413,7 +443,7 @@ const PG={home:$("#pgHome"),in:$("#pgIn"),dqm:$("#pgDqm")},DSEC=[{id:"dqm",ico:"
 function flip(from,to){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;const back=to==="home",L=document.createElement("div");L.className="leaf "+(back?"lb":"lf");
  const src=from==="home"?PG.home:PG[from].querySelector("header");const c=src.cloneNode(true);c.removeAttribute("id");c.hidden=false;if(from!=="home")c.style.position="relative";L.appendChild(c);document.body.appendChild(L);setTimeout(()=>L.remove(),1400)}
 function setPage(p){const o=curPg;if(o===p)return;curPg=p;Object.keys(PG).forEach(k=>PG[k].hidden=k!==p);document.body.classList.toggle("onhome",p==="home");window.scrollTo(0,0);if(o)flip(o,p)}
-function show(id,qv){
+function show0(id,qv){
  if(!id||id==="home"){setPage("home");curId="home";if(location.hash!=="#home")location.hash="home";return}
  const D=DSEC.some(x=>x.id===id);if(!D&&!SEC.some(x=>x.id===id))id="idx";
  setPage(D?"dqm":"in");const s=K.find(x=>x.id===id);
@@ -424,7 +454,10 @@ function show(id,qv){
  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.t===id));
  if(qv!==undefined&&s&&built[id].setQ)built[id].setQ(qv);
  if(curId!==id){curId=id;if(location.hash!=="#"+id)location.hash=id;window.scrollTo(0,0);const on=document.querySelector(".tab.on");if(on&&on.scrollIntoView)on.scrollIntoView({inline:"center",block:"nearest"})}}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b&&!b.closest(".leaf"))show(b.dataset.go)});
+const nav=[];
+function show(id,qv,bk){const t=(!id||id==="home")?"home":(DSEC.some(x=>x.id===id)||SEC.some(x=>x.id===id))?id:"idx";
+ if(!bk&&curId&&curId!==t){nav.push(curId);if(nav.length>60)nav.shift()}show0(id,qv)}
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]"),k=e.target.closest("[data-back]");if(g&&!g.closest(".leaf"))show(g.dataset.go);else if(k&&!k.closest(".leaf"))show(nav.pop()||"home",undefined,true)});
 function homeStats(){const qa=K.filter(s=>s.kind==="faq").reduce((a,s)=>a+s.items.length,0);$("#hst").innerHTML=[[R.length.toLocaleString(),"models"],[qa,"Q&A answers"],[360,"DQM scripts"],[K.find(s=>s.id==="fls").count,"FLS problems"]].map(([n,l])=>`<span><b>${n}</b> ${l}</span>`).join("")}
 $("#tabs").innerHTML=SEC.map(x=>`<button class="tab" data-t="${x.id}">${x.ico} ${esc(x.name)}</button>`).join("");
 $("#tabs").onclick=e=>{const b=e.target.closest(".tab");if(b)show(b.dataset.t)};
