@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; padding: 16px; background: #fff; color: #111827; }
+    .meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { border: 1px solid #e5e7eb; padding: 10px; text-align: left; }
+    th { background: #0f172a; color: #fff; }
+    tr:nth-child(even) { background: #f8fafc; }
+  </style>
+</head>
+<body>
+  <div class="meta">
+    <strong>Weekly Duty Roster</strong>
+    <span>Period: 26 Dec 2026 – 01 Jan 2027</span>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Agent Name</th>
+        <th>Shift</th>
+        <th>Weekly Off</th>
+        <th>Remarks</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Agent 1</td><td>09:00 AM – 06:00 PM</td><td>Friday</td><td>Inbound</td></tr>
+      <tr><td>Agent 2</td><td>11:00 AM – 08:00 PM</td><td>Saturday</td><td>Chat / DQM</td></tr>
+    </tbody>
+  </table>
+</body>
+</html>
