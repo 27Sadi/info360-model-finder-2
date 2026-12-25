@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roster Maker · Singer Knowledge Info</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--ink:#14213d;--mut:#5b6784;--line:#dfe5f0;--acc:#e4002b;--blue:#0b5fff;--chip:#eaf0fb;--ok:#0a7d4f;--bad:#b0122e}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1424;--card:#171f35;--ink:#e8edf9;--mut:#93a0c0;--line:#27324f;--chip:#1f2a47;--ok:#4fe0a0;--bad:#ff8fa3}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:linear-gradient(135deg,#0d1b36,#17315e);color:#fff;padding:22px 16px;border-bottom:4px solid var(--acc)}header h1{margin:0;font-size:22px}header p{margin:4px 0 0;color:#c3d0ee;font-size:14px}
+main{max-width:900px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{margin:0 0 8px;font-size:16px}.n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-size:13px;margin-right:8px}
+p.h{margin:0 0 10px;color:var(--mut);font-size:13.5px}
+textarea,input[type=text],input[type=date]{width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{min-height:150px;font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;white-space:pre}
+textarea:focus,input:focus{outline:none;border-color:var(--blue)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:600px){.row{grid-template-columns:1fr}}
+label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:11px 20px;cursor:pointer;background:linear-gradient(135deg,#0b5fff,#17315e);color:#fff}button.sec{background:var(--chip);color:var(--ink)}button:disabled{opacity:.5;cursor:not-allowed}
+.msg{margin-top:10px;font-size:14px;white-space:pre-wrap}.ok{color:var(--ok)}.bad{color:var(--bad)}
+iframe{width:100%;height:560px;border:1px solid var(--line);border-radius:10px;background:#fff;margin-top:10px}
+ol{margin:6px 0 0;padding-left:20px}code{background:var(--chip);padding:1px 6px;border-radius:5px}
+</style></head><body>
+<header><h1>Roster Maker</h1><p>Weekly roster (Excel) → <b>roster.json</b> for Singer Knowledge Info. Nothing is uploaded anywhere; it all happens in this browser.</p></header>
+<main>
+<div class="card"><h2><span class="n">1</span>Paste the weekly roster</h2>
+<p class="h">In Excel select the roster table <b>with the header row</b> (SL, ID, Name, TL Name, Gender, LOB, Process and the 7 day columns) → <b>Ctrl + C</b> → click the box below → <b>Ctrl + V</b>. Or upload the Excel / CSV file.</p>
+<textarea id="paste" placeholder="SL	ID	Name	TL Name	Gender	LOB	Process	19-Dec-26	20-Dec-26 …"></textarea>
+<p style="margin:10px 0 0"><input type="file" id="file" accept=".xlsx,.xls,.csv,.tsv,.txt"></p></div>
+<div class="card"><h2><span class="n">2</span>Week and extra passwords</h2>
+<div class="row"><div><label for="ws">First day of the week (first day column)</label><input type="date" id="ws"></div>
+<div><label for="proc">Process name</label><input type="text" id="proc" value="SINGER"></div></div>
+<div style="margin-top:12px"><label for="extra">Extra IDs allowed to open the roster (optional, comma separated – e.g. supervisors)</label><input type="text" id="extra" placeholder="10001, 10002"></div>
+<p style="margin:12px 0 0"><button id="chk">Check roster</button></p><div id="msg" class="msg"></div></div>
+<div class="card" id="c3" hidden><h2><span class="n">3</span>Create the file</h2>
+<p class="h">Every agent ID in the roster (plus the extra IDs) becomes a password. The roster data inside <code>roster.json</code> is encrypted.</p>
+<button id="mk">Create roster.json</button> <button class="sec" id="pv">Preview roster</button><div id="msg2" class="msg"></div><iframe id="pvf" hidden title="Preview"></iframe></div>
+<div class="card"><h2>Upload to GitHub (every week)</h2><ol>
+<li>Open your repository on GitHub.</li><li><b>Add file → Upload files</b>, drag the new <code>roster.json</code> here.</li>
+<li>Keep the name exactly <code>roster.json</code> (it replaces last week's file). Click <b>Commit changes</b>.</li>
+<li>Wait 1–2 minutes. The Agent Roster page now shows the new week. <code>index.html</code> is never touched.</li></ol></div>
+</main>
+<script type="text/plain" id="tpl"><!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Weekly Shift Roster</title>
+<style>
+:root{--card:#fff;--ink:#14213d;--mut:#5b6784;--line:#dfe5f0;--chip:#eaf0fb;--blue:#0b5fff;--m:#e4ecff;--mt:#17315e;--t:#dff5ec;--tt:#0a6b4a;--p:#fff0d1;--pt:#7a4a00;--n:#ffd9de;--nt:#9c0006;--o:#12a150;--r:#e8eaee;--rt:#5a6675}
+@media (prefers-color-scheme:dark){:root{--card:#171f35;--ink:#e8edf9;--mut:#93a0c0;--line:#27324f;--chip:#1f2a47;--m:#1f3566;--mt:#cfe0ff;--t:#123a2e;--tt:#7be3b5;--p:#4a3a14;--pt:#ffd98a;--n:#5a1f29;--nt:#ffc7ce;--o:#0f8a45;--r:#2b323d;--rt:#9aa5b4}}
+*{box-sizing:border-box}body{margin:0;background:transparent;color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif}
+.rw{padding:2px 2px 10px}.rh{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;justify-content:space-between;margin-bottom:12px}
+h1{margin:0;font-size:20px}.sub{margin:2px 0 0;color:var(--mut);font-size:13px}
+#s{flex:1 1 220px;max-width:340px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:15px}#s:focus{outline:none;border-color:var(--blue)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 8px 8px;margin-bottom:14px}
+h2{margin:0 0 6px 4px;font-size:12.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut)}
+table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:2px}
+th{font-size:11px;font-weight:700;color:var(--mut);padding:4px 0;text-align:center}th small{display:block;font-weight:500;font-size:10px}
+th.today{color:var(--blue)}th.today small::after{content:" · Today";font-weight:700}
+.sum th[scope=row]{text-align:left;padding-left:6px;color:var(--ink);font-size:12px}.sum td{text-align:center;padding:5px 0;font-size:13px;font-weight:600;background:var(--chip);border-radius:6px}.sum tr.sr td{background:var(--o);color:#fff}
+.c0{width:108px}
+td{text-align:center;padding:6px 0;border-radius:8px;font-size:12px;line-height:1.1;vertical-align:middle}
+td b{display:block;font-size:14px}td i{display:block;font-style:normal;font-size:9px;opacity:.85}.mn{display:none}
+td.m{background:var(--m);color:var(--mt)}td.t{background:var(--t);color:var(--tt)}td.p{background:var(--p);color:var(--pt)}td.n{background:var(--n);color:var(--nt);font-weight:700}
+td.o{background:var(--o);color:#fff;font-weight:700;font-size:11px}td.r{background:var(--r);color:var(--rt);font-weight:700}
+td.today{box-shadow:inset 0 0 0 2px var(--blue)}
+td.ag{text-align:left;background:transparent;padding:4px 4px 4px 6px;border-bottom:1px solid var(--line);border-radius:0}.nm{font-size:12.5px!important;line-height:1.25;display:block}td.ag small{display:block;color:var(--mut);font-size:10.5px;line-height:1.3}
+.lg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.lg span{font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:99px}
+.none{text-align:center;color:var(--mut);padding:18px}
+@media(min-width:700px){.c0{width:230px}td b,td i{display:inline}td b{font-size:13px}td i{font-size:12px;opacity:1}.mn{display:inline}td{padding:9px 0;font-size:13px}th{font-size:12px}th small{font-size:11px}.nm{font-size:14px!important}td.ag small{font-size:12px}td.o{font-size:12.5px}}
+</style></head><body><div class="rw">
+<div class="rh"><div><h1>Weekly Shift Roster</h1><p class="sub">{{SUB}}</p></div><input id="s" type="search" placeholder="Search name, ID or TL…" autocomplete="off"></div>
+<div class="lg"><span style="background:var(--m);color:var(--mt)">7 / 8 AM</span><span style="background:var(--t);color:var(--tt)">11 AM</span><span style="background:var(--p);color:var(--pt)">2 PM</span><span style="background:var(--n);color:var(--nt)">11 PM night</span><span style="background:var(--o);color:#fff">OFF</span><span style="background:var(--r);color:var(--rt)">R</span></div>
+<div class="box"><h2>Shift summary</h2><table class="sum"><colgroup><col class="c0"><col><col><col><col><col><col><col></colgroup><thead><tr><th></th>{{DAYHEAD}}</tr></thead><tbody>{{SUMROWS}}</tbody></table></div>
+<div class="box"><h2>Roster · <span id="cnt">{{N}}</span> agents</h2><table id="rt"><colgroup><col class="c0"><col><col><col><col><col><col><col></colgroup><thead><tr><th style="text-align:left;padding-left:6px">Agent</th>{{DAYHEAD}}</tr></thead><tbody>{{AGROWS}}</tbody></table><div class="none" id="no" hidden>No agent found.</div></div>
+</div><script>
+(function(){var d=new Date(),iso=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),ths=[].slice.call(document.querySelectorAll("thead th[data-d]")),idx=-1;
+ths.forEach(function(t,i){if(t.getAttribute("data-d")===iso)idx=i});
+if(idx>-1){document.querySelectorAll("table").forEach(function(tb){tb.querySelectorAll("thead tr").forEach(function(r){var c=r.children[idx+1];if(c)c.classList.add("today")});tb.querySelectorAll("tbody tr").forEach(function(r){var c=r.children[idx+1];if(c)c.classList.add("today")})})}
+var s=document.getElementById("s"),rows=[].slice.call(document.querySelectorAll("#rt tbody tr"));
+s.addEventListener("input",function(){var t=s.value.trim().toLowerCase().split(/\s+/).filter(Boolean),n=0;rows.forEach(function(r){var k=r.getAttribute("data-k"),ok=t.every(function(w){return k.indexOf(w)>-1});r.style.display=ok?"":"none";if(ok)n++});document.getElementById("cnt").textContent=n;document.getElementById("no").hidden=n>0})})();
+<\/script></body></html></script>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],MON={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+let DATA=null;
+function parseDate(s){s=String(s||"").trim();let m;
+ if(m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))return new Date(+m[1],+m[2]-1,+m[3]);
+ if(m=s.match(/^(\d{1,2})[-\/ ]([A-Za-z]{3})[A-Za-z]*[-\/ ,]*(\d{2,4})$/)){const mo=MON[m[2].toLowerCase()];if(mo!=null){let y=+m[3];if(y<100)y+=2000;return new Date(y,mo,+m[1])}}
+ if(m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/)){let y=+m[3];if(y<100)y+=2000;return new Date(y,+m[2]-1,+m[1])}
+ return null}
+function normShift(v){const t=String(v==null?"":v).trim();if(!t)return"";
+ if(/^off$/i.test(t))return"OFF";if(/^r$/i.test(t))return"R";
+ let m=t.match(/^(\d{1,2})(?::(\d{2}))?(?::\d{2})?\s*([ap])\.?m\.?$/i);
+ if(m)return (+m[1])+":"+(m[2]||"00")+" "+(m[3].toLowerCase()==="a"?"AM":"PM");
+ if(/^\d*\.\d+$/.test(t)&&+t<1){const mins=Math.round(+t*1440),h=Math.floor(mins/60)%24,mm=mins%60;return(h%12||12)+":"+String(mm).padStart(2,"0")+" "+(h<12?"AM":"PM")}
+ return t.toUpperCase()}
+function minutes(s){const m=s.match(/^(\d+):(\d+) (AM|PM)$/);if(!m)return 9999;return((+m[1]%12)+(m[3]==="PM"?12:0))*60+ +m[2]}
+function parseTable(text){let rows;
+ if(Array.isArray(text))rows=text;
+ else{const tab=/\t/.test(text);rows=text.replace(/\r/g,"").split("\n").map(l=>tab?l.split("\t"):l.split(","))}
+ return rows.map(r=>r.map(c=>String(c==null?"":c).replace(/\s+/g," ").trim()))}
+function analyse(rows,ws){
+ const hi=rows.findIndex(r=>r.some(c=>/^id$/i.test(c))&&r.some(c=>/name/i.test(c)));
+ if(hi<0)throw new Error("Header row not found. Include the header row that has 'ID' and 'Name'.");
+ const H=rows[hi],find=re=>H.findIndex(c=>re.test(c));
+ let nameI=find(/^name$/i);if(nameI<0)nameI=H.findIndex(c=>/name/i.test(c)&&!/tl/i.test(c));
+ const ci={id:find(/^id$/i),name:nameI,tl:find(/^tl/i),g:find(/gender/i),lob:find(/^lob$/i),pr:find(/process/i),sl:find(/^sl/i)};
+ const last=Math.max(...Object.values(ci));
+ const dayCols=[];for(let j=last+1;j<H.length&&dayCols.length<7;j++)if(H[j])dayCols.push(j);
+ if(dayCols.length<7)throw new Error("Need 7 day columns after the 'Process' column, found "+dayCols.length+".");
+ let start=ws?parseDate(ws):null;const d0=parseDate(H[dayCols[0]]);if(!start&&d0)start=d0;
+ if(!start)throw new Error("Could not read the dates. Please pick the first day of the week in step 2.");
+ let r0=hi+1;if(rows[r0]&&dayCols.some(j=>/^(sat|sun|mon|tue|wed|thu|fri)/i.test(rows[r0][j]||"")))r0++;
+ const agents=[],warn=[];
+ for(let r=r0;r<rows.length;r++){const R=rows[r],id=R[ci.id],nm=R[ci.name];if(!id||!nm)continue;if(!/^[A-Za-z0-9\-]+$/.test(id))continue;
+  const sh=dayCols.map(j=>normShift(R[j]));if(sh.every(x=>!x))continue;
+  if(sh.some(x=>!x))warn.push(nm+" ("+id+") has an empty day");
+  agents.push({id,name:nm,tl:ci.tl>-1?R[ci.tl]:"",lob:ci.lob>-1?R[ci.lob]:"",shifts:sh})}
+ if(!agents.length)throw new Error("No agent rows found under the header.");
+ const days=[...Array(7)].map((_,i)=>{const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i);return{iso:iso(d),name:DN[d.getDay()],dd:d.getDate(),mon:MN[d.getMonth()],full:d}});
+ const ids=agents.map(a=>a.id);const dup=ids.filter((x,i)=>ids.indexOf(x)!==i);if(dup.length)warn.push("Duplicate IDs: "+[...new Set(dup)].join(", "));
+ return{days,agents,warn,process:$("#proc").value.trim()||"SINGER"}}
+function weekLabel(days){const a=days[0].full,b=days[6].full;return a.getMonth()===b.getMonth()?a.getDate()+"–"+b.getDate()+" "+MN[b.getMonth()]+" "+b.getFullYear():a.getDate()+" "+MN[a.getMonth()]+" – "+b.getDate()+" "+MN[b.getMonth()]+" "+b.getFullYear()}
+const LD=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+function cell(t){if(!t)return'<td class="r">–</td>';if(t==="OFF")return'<td class="o">OFF</td>';if(t==="R")return'<td class="r">R</td>';
+ const m=t.match(/^(\d+):(\d+) (AM|PM)$/);if(!m)return'<td class="r" title="'+esc(t)+'">'+esc(t)+'</td>';
+ const hh=m[1],cls=(hh==="11"&&m[3]==="PM")?"n":m[3]==="PM"?"p":hh==="11"?"t":"m";
+ return'<td class="'+cls+'" title="'+t+'"><b>'+hh+'</b><span class="mn">:'+m[2]+'</span> <i>'+m[3]+'</i></td>'}
+function buildHtml(d){const {days,agents}=d;
+ const times=[...new Set(agents.flatMap(a=>a.shifts).filter(s=>/^\d+:\d+ (AM|PM)$/.test(s)))].sort((a,b)=>minutes(a)-minutes(b));
+ let sum="";times.forEach(t=>{sum+='<tr><th scope="row">'+t+'</th>'+days.map((_,i)=>'<td>'+agents.filter(a=>a.shifts[i]===t).length+'</td>').join("")+'</tr>'});
+ sum+='<tr class="sr"><th scope="row">OFF</th>'+days.map((_,i)=>'<td>'+agents.filter(a=>a.shifts[i]==="OFF").length+'</td>').join("")+'</tr>';
+ sum+='<tr><th scope="row">FTE</th>'+days.map((_,i)=>'<td>'+agents.filter(a=>a.shifts[i]&&a.shifts[i]!=="R").length+'</td>').join("")+'</tr>';
+ sum+='<tr><th scope="row">Roster count</th>'+days.map((_,i)=>'<td>'+agents.filter(a=>times.includes(a.shifts[i])).length+'</td>').join("")+'</tr>';
+ const dh=days.map(x=>'<th data-d="'+x.iso+'">'+x.name+'<small>'+x.dd+' '+x.mon+'</small></th>').join("");
+ const ag=agents.map(a=>'<tr data-k="'+esc((a.name+" "+a.id+" "+a.tl+" "+a.lob).toLowerCase())+'"><td class="ag"><b class="nm">'+esc(a.name)+'</b><small>'+esc(a.id)+(a.lob?' · '+esc(a.lob):'')+'</small>'+(a.tl?'<small>TL: '+esc(a.tl)+'</small>':'')+'</td>'+a.shifts.map(cell).join("")+'</tr>').join("");
+ const sub=LD[days[0].full.getDay()]+" "+days[0].dd+" "+days[0].mon+" "+days[0].full.getFullYear()+" to "+LD[days[6].full.getDay()]+" "+days[6].dd+" "+days[6].mon+" "+days[6].full.getFullYear()+" · Process: "+esc(d.process);
+ const tpl=$("#tpl").textContent.split("<\\/script").join("</script");
+ return tpl.split("{{SUB}}").join(sub).split("{{DAYHEAD}}").join(dh).split("{{SUMROWS}}").join(sum).split("{{AGROWS}}").join(ag).split("{{N}}").join(String(agents.length))}
+const b64=u=>{let s="";u.forEach(x=>s+=String.fromCharCode(x));return btoa(s)};
+async function encryptRoster(html,ids,meta){const enc=new TextEncoder(),iter=120000,salt=crypto.getRandomValues(new Uint8Array(16)),mk=crypto.getRandomValues(new Uint8Array(32)),iv=crypto.getRandomValues(new Uint8Array(12));
+ const mkKey=await crypto.subtle.importKey("raw",mk,"AES-GCM",false,["encrypt"]);
+ const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},mkKey,enc.encode(html)),keys=[];
+ for(const id of ids){const base=await crypto.subtle.importKey("raw",enc.encode(id),"PBKDF2",false,["deriveKey"]);
+  const k=await crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:iter,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt"]);
+  const i=crypto.getRandomValues(new Uint8Array(12)),w=await crypto.subtle.encrypt({name:"AES-GCM",iv:i},k,mk);keys.push({iv:b64(i),w:b64(new Uint8Array(w))})}
+ keys.sort(()=>Math.random()-.5);return{iter,salt:b64(salt),iv:b64(iv),ct:b64(new Uint8Array(ct)),keys,meta}}
+function show(t,cls){const m=$("#msg");m.className="msg "+cls;m.textContent=t}
+function run(){DATA=null;$("#c3").hidden=true;$("#pvf").hidden=true;
+ const txt=$("#paste").value.trim();if(!txt){show("Paste the roster first.","bad");return}
+ try{const rows=parseTable(txt),d=analyse(rows,$("#ws").value);DATA=d;if(!$("#ws").value)$("#ws").value=d.days[0].iso;
+  const off=d.agents.reduce((n,a)=>n+a.shifts.filter(x=>x==="OFF").length,0);
+  show("✔ "+d.agents.length+" agents found\n✔ Week: "+weekLabel(d.days)+" ("+d.days[0].name+" → "+d.days[6].name+")\n✔ Shifts: "+[...new Set(d.agents.flatMap(a=>a.shifts).filter(s=>/\d/.test(s)))].sort((a,b)=>minutes(a)-minutes(b)).join(", ")+"\n✔ OFF days counted: "+off+(d.warn.length?"\n⚠ "+d.warn.join("\n⚠ "):"")+"\nIf the dates look wrong, change the first day in step 2 and press Check again.","ok");
+  $("#c3").hidden=false}catch(e){show("✖ "+e.message,"bad")}}
+$("#chk").onclick=run;
+$("#paste").addEventListener("paste",()=>setTimeout(run,60));
+$("#file").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;
+ if(/\.(csv|tsv|txt)$/i.test(f.name)){$("#paste").value=await f.text();run();return}
+ try{if(!window.XLSX)await new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";s.onload=ok;s.onerror=()=>no(new Error("Could not load the Excel reader (no internet?). Please copy the table from Excel and paste it in the box instead."));document.head.appendChild(s)});
+  const wb=XLSX.read(await f.arrayBuffer(),{type:"array"}),ws=wb.Sheets[wb.SheetNames[0]],rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:""});
+  $("#paste").value=rows.map(r=>r.join("\t")).join("\n");run()}catch(err){show("✖ "+err.message,"bad")}});
+$("#pv").onclick=()=>{if(!DATA)return;const f=$("#pvf");f.srcdoc=buildHtml(DATA);f.hidden=false};
+$("#mk").onclick=async()=>{if(!DATA)return;const b=$("#mk"),m2=$("#msg2");
+ if(!(window.crypto&&crypto.subtle)){m2.className="msg bad";m2.textContent="✖ This browser cannot encrypt here. Open this page from an https link or in Chrome/Edge.";return}
+ b.disabled=true;m2.className="msg";m2.textContent="Encrypting… (a few seconds)";
+ try{const extra=$("#extra").value.split(/[\s,;]+/).filter(Boolean),ids=[...new Set(DATA.agents.map(a=>a.id).concat(extra))];
+  const meta={week:weekLabel(DATA.days),agents:DATA.agents.length,made:iso(new Date())};
+  const E=await encryptRoster(buildHtml(DATA),ids,meta),a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(E)],{type:"application/json"}));a.download="roster.json";document.body.appendChild(a);a.click();a.remove();
+  m2.className="msg ok";m2.textContent="✔ roster.json downloaded ("+ids.length+" passwords, week "+meta.week+"). Upload it to GitHub as shown below."}
+ catch(e){m2.className="msg bad";m2.textContent="✖ "+e.message}finally{b.disabled=false}};
+</script></body></html>
